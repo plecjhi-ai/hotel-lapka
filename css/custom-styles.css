@@ -49,3 +49,8 @@ button, summary { cursor:pointer; }
 #agreement.is-error { outline:2px solid #b91c1c; outline-offset:3px; }
 #agreement.is-valid { outline:2px solid #15803d; outline-offset:2px; }
 #success-modal:not([hidden]) {display:flex;}
+
+/* ЛР №10: оформлення Swiper без зміни стилів інших компонентів */
+.reviews-swiper .swiper-slide { box-sizing: border-box; display: flex; flex-direction: column; min-height: 240px; }
+.reviews-swiper .swiper-pagination-bullet-active { background: #af5a2d; }
+@media (prefers-reduced-motion: reduce) { .reviews-swiper *, #typed-text { scroll-behavior: auto !important; } }
