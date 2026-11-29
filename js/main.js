@@ -13,32 +13,8 @@ mobileMenu?.querySelectorAll('a').forEach(link => link.addEventListener('click',
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Відкрити меню');
 }));
-const form = document.querySelector('#stay-form');
-const arrival = document.querySelector('#arrival');
-const departure = document.querySelector('#departure');
-const formatUAH = value => new Intl.NumberFormat('uk-UA').format(value) + ' грн';
-const today = new Date();
-const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-arrival.min = localDate;
-arrival.value = localDate;
-const nextDay = new Date(localDate + 'T12:00:00'); nextDay.setDate(nextDay.getDate() + 1);
-const dateString = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-departure.min = dateString(nextDay); departure.value = dateString(nextDay);
-function updateTotal(){
-  const start = arrival.value, end = departure.value;
-  const days = Math.round((Date.parse(end + 'T12:00:00Z') - Date.parse(start + 'T12:00:00Z')) / 86_400_000);
-  const valid = Number.isFinite(days) && days > 0;
-  const rate = {standard:600,comfort:800,premium:1100}[form.elements.room.value] ?? 600;
-  const extra = Number(form.elements.walks.value) + (form.elements.photo.checked ? 100 : 0);
-  document.querySelector('#days-result').textContent = valid ? `${days}` : '—';
-  document.querySelector('#room-result').textContent = formatUAH(rate);
-  document.querySelector('#extras-result').textContent = formatUAH(extra) + ' / доба';
-  document.querySelector('#total-result').textContent = valid ? formatUAH((rate + extra) * days) : '0 грн';
-  document.querySelector('#summary-period').textContent = valid ? `${start} — ${end}` : 'Дата виїзду має бути пізніше дати заїзду';
-  document.querySelector('#calc-notice').textContent = valid ? 'Попередній розрахунок. Це не підтвердження бронювання.' : 'Перевірте обрані дати.';
-}
-arrival.addEventListener('change', () => {departure.min = arrival.value;updateTotal()});
-form.addEventListener('change',updateTotal); updateTotal();
+// LAB 11: defensive booking calculator is isolated in js/widget.js.
+
 // LAB 9: contact form validation and demonstration modal live in js/validation.js.
 
 // LAB 7: third-party dynamic weather widget; network failure is handled gracefully.

@@ -1,0 +1,31 @@
+"use strict";
+const assert = require('node:assert/strict');
+const { calculateStay,parseDate } = require('../js/widget.js');
+const today = '2027-01-01';
+const valid = {arrival:'2027-01-10',departure:'2027-01-12',room:'comfort',care:'walk',photo:true,pet:'dog'};
+function expectFail(patch, name) {
+  const result = calculateStay({...valid,...patch},today);
+  assert.equal(result.ok,false,`${name}: має бути помилка`);
+  assert.equal(typeof result.message,'string');
+  assert.ok(result.message.length>10);
+  console.log('PASS',name,'→',result.message);
+}
+assert.equal(calculateStay(valid,today).total,2100);
+console.log('PASS happy path: 2100 грн');
+expectFail({arrival:''},'порожній заїзд');
+expectFail({departure:''},'порожній виїзд');
+expectFail({arrival:'2026-12-31'},'дата в минулому');
+expectFail({departure:'2027-01-10'},'виїзд дорівнює заїзду');
+expectFail({departure:'2027-01-09'},'виїзд до заїзду');
+expectFail({departure:'2027-03-12'},'61 доба');
+expectFail({arrival:'2027-02-30'},'неможлива дата');
+expectFail({room:'VIP'},'підроблений select');
+expectFail({care:'999999999'},'невідома доплата');
+expectFail({photo:'true'},'неправильний тип checkbox');
+expectFail({pet:null},'відсутній тип тварини');
+assert.equal(parseDate('2027-02-30'),null);
+assert.equal(calculateStay({...valid,room:'standard',care:'none',photo:false},today).total,1200);
+assert.equal(calculateStay({...valid,room:'premium',care:'play'},today).total,2800);
+for(let i=0;i<100;i++) assert.equal(calculateStay({...valid,room:i%2?'standard':'premium'},today).ok,true);
+console.log('PASS 100 швидких перерахунків');
+console.log('Усі автоматичні QA-перевірки пройдено.');
