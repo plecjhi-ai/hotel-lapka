@@ -1,0 +1,46 @@
+
+name: CI/CD Hotel Lapka
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Validate and test website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check required files
+        run: |
+          test -f index.html
+          test -f js/main.js
+          test -f js/validation.js
+          test -f js/widget.js
+          test -f tests/widget.test.js
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/main.js
+          node --check js/validation.js
+          node --check js/widget.js
+          node --check tests/widget.test.js
+
+      - name: Run booking calculator QA tests
+        run: node tests/widget.test.js
+
+      - name: CI completed
+        run: echo "Hotel Lapka checks completed successfully."
